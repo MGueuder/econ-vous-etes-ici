@@ -72,7 +72,7 @@ def serie(brut):
 
 # identifiant de la tuile : (jeu Eurostat, filtres, mise en forme)
 SERIES = {
-    "pib": ("namq_10_gdp", dict(freq="Q", unit="CLV_PCH_PRE", s_adj="SCA",
+    "pib": ("namq_10_gdp", dict(freq="Q", unit="CLV_PCH_SM", s_adj="SCA",
             na_item="B1GQ", sinceTimePeriod="2005-Q1"), serie),
     "pib_nominal": ("namq_10_gdp", dict(freq="Q", unit="CP_MEUR", s_adj="SCA",
                     na_item="B1GQ", sinceTimePeriod="2004-Q1"), pib_nominal),
