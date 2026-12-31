@@ -63,6 +63,29 @@ def pib_nominal(brut):
     return {"periodes": periodes, "valeurs": valeurs, "glissement": glissement}
 
 
+def pib_habitant(brut):
+    """PIB réel par habitant : somme de 4 trimestres (euros de 2020) et variation sur un an."""
+    absents = [g for g in ZONES if not any(v is not None for v in brut.get(g, {}).values())]
+    if absents:
+        raise ValueError(f"aucune donnée pour : {', '.join(absents)}")
+    trimestres = sorted({t for s in brut.values() for t, v in s.items() if v is not None})
+    cumuls = {}
+    for code, zone in ZONES.items():
+        v = [brut[code].get(t) for t in trimestres]
+        cumuls[zone] = [
+            None if None in v[i - 3 : i + 1] else round(sum(v[i - 3 : i + 1]))
+            for i in range(3, len(v))
+        ]
+    glissement = {
+        zone: [
+            None if i < 4 or not c[i] or not c[i - 4] else round(100 * (c[i] / c[i - 4] - 1), 2)
+            for i in range(len(c))
+        ]
+        for zone, c in cumuls.items()
+    }
+    return {"periodes": trimestres[3:], "valeurs": cumuls, "glissement": glissement}
+
+
 def serie(brut):
     """Met en forme une série telle que publiée (toutes les zones sur les mêmes périodes)."""
     absents = [g for g in ZONES if not any(v is not None for v in brut.get(g, {}).values())]
@@ -128,6 +151,8 @@ SERIES = {
             na_item="B1GQ", sinceTimePeriod="2005-Q1"), serie),
     "pib_nominal": ("namq_10_gdp", dict(freq="Q", unit="CP_MEUR", s_adj="SCA",
                     na_item="B1GQ", sinceTimePeriod="2004-Q1"), pib_nominal),
+    "pib_hab": ("namq_10_pc", dict(freq="Q", unit="CLV20_EUR_HAB", s_adj="SCA",
+                na_item="B1GQ", sinceTimePeriod="2004-Q1"), pib_habitant),
     "ipch": ("prc_hicp_minr", dict(freq="M", unit="RCH_A", coicop18="TOTAL",
              sinceTimePeriod="2005-01"), serie),
     "esi": ("ei_bssi_m_r2", dict(freq="M", indic="BS-ESI-I", s_adj="SA",

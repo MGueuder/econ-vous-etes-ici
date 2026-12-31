@@ -102,10 +102,14 @@ function tuile(ind){
   const valeur=i<0?"–":nombre(v[i],ind.decimales);
   const periode=i<0?(ind.periodes.length?"non disponible pour cette zone":"données à venir"):ind.periodes[i].replace("Q","T");
   const g=i<0?null:ind.glissement?.[zone]?.[i];
-  const detail=Number.isFinite(g)?`<div class="detail">${g>0?"+":""}${nombre(g,1)} % sur un an (trimestre)</div>`:"";
+  const detail=Number.isFinite(g)?`<div class="detail">${g>0?"+":""}${nombre(g,1)} % sur un an (${ind.base_glissement||"trimestre"})</div>`:"";
   const note=ind.courbe==="base100"&&i>=0?"<br>Courbes : base 100 en début de période":"";
+  // Moyenne de la zone choisie sur la fenêtre affichée, pour les indicateurs en %.
+  const vus=v.slice(fenetre(ind)).filter(Number.isFinite);
+  const moyenne=ind.unite.startsWith("%")&&vus.length
+    ?`<div class="detail">Moyenne sur ${ans} an${ans>1?"s":""} : ${nombre(vus.reduce((s,x)=>s+x,0)/vus.length,ind.decimales)} ${ind.unite}</div>`:"";
   return `<article class="tuile"><div class="titre">${ind.titre}</div>
-  <div class="valeur">${valeur} <small>${ind.unite}</small></div>${detail}${courbes(ind)}
+  <div class="valeur">${valeur} <small>${ind.unite}</small></div>${detail}${moyenne}${courbes(ind)}
   <div class="pied">${ind.source} · ${periode}${note}</div></article>`;
 }
 
