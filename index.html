@@ -107,7 +107,7 @@ function tuile(ind){
   // Moyenne de la zone choisie sur la fenêtre affichée, pour les indicateurs en %.
   const vus=v.slice(fenetre(ind)).filter(Number.isFinite);
   const moyenne=ind.unite.startsWith("%")&&vus.length
-    ?`<div class="detail">Moyenne sur ${ans} an${ans>1?"s":""} : ${nombre(vus.reduce((s,x)=>s+x,0)/vus.length,ind.decimales)} ${ind.unite}</div>`:"";
+    ?`<div class="detail">Moyenne sur ${ans} an${ans>1?"s":""}\u00a0: ${nombre(vus.reduce((s,x)=>s+x,0)/vus.length,ind.decimales)}\u00a0${ind.unite}</div>`:"";
   return `<article class="tuile"><div class="titre">${ind.titre}</div>
   <div class="valeur">${valeur} <small>${ind.unite}</small></div>${detail}${moyenne}${courbes(ind)}
   <div class="pied">${ind.source} · ${periode}${note}</div></article>`;
