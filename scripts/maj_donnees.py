@@ -78,6 +78,10 @@ SERIES = {
                     na_item="B1GQ", sinceTimePeriod="2004-Q1"), pib_nominal),
     "ipch": ("prc_hicp_minr", dict(freq="M", unit="RCH_A", coicop18="TOTAL",
              sinceTimePeriod="2005-01"), serie),
+    "esi": ("ei_bssi_m_r2", dict(freq="M", indic="BS-ESI-I", s_adj="SA",
+            sinceTimePeriod="2005-01"), serie),
+    "dette": ("gov_10q_ggdebt", dict(freq="Q", unit="PC_GDP", sector="S13",
+              na_item="GD", sinceTimePeriod="2005-Q1"), serie),
     "chomage": ("une_rt_m", dict(freq="M", unit="PC_ACT", s_adj="SA", age="TOTAL",
                 sex="T", sinceTimePeriod="2005-01"), serie),
 }
