@@ -1,0 +1,13 @@
+{
+  "mis_a_jour": null,
+  "indicateurs": [
+    {"id":"pib","bloc":"reel","titre":"PIB en volume, sur un trimestre","unite":"%","decimales":1,"source":"Eurostat","periodes":[],"valeurs":{}},
+    {"id":"ipch","bloc":"reel","titre":"Inflation (IPCH), sur un an","unite":"%","decimales":1,"source":"Eurostat","periodes":[],"valeurs":{}},
+    {"id":"chomage","bloc":"reel","titre":"Taux de chômage","unite":"%","decimales":1,"source":"Eurostat","periodes":[],"valeurs":{}},
+    {"id":"esi","bloc":"reel","titre":"Climat économique (ESI)","unite":"pts","decimales":1,"source":"Commission européenne","periodes":[],"valeurs":{}},
+    {"id":"taux10","bloc":"fin","titre":"Taux à 10 ans","unite":"%","decimales":2,"source":"BCE","periodes":[],"valeurs":{}},
+    {"id":"credit","bloc":"fin","titre":"Crédit aux entreprises, sur un an","unite":"%","decimales":1,"source":"BCE","periodes":[],"valeurs":{}},
+    {"id":"dette","bloc":"fin","titre":"Dette publique","unite":"% PIB","decimales":1,"source":"Eurostat","periodes":[],"valeurs":{}},
+    {"id":"ciss","bloc":"fin","titre":"Stress systémique (CISS)","unite":"indice","decimales":2,"source":"BCE","periodes":[],"valeurs":{}}
+  ]
+}

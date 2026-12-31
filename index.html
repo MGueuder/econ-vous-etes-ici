@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Econ : vous êtes ici</title>
+<style>
+:root{--fond:#f4f4f2;--carte:#fff;--texte:#141413;--doux:#63625e;--trait:#dddcd6;--gris:#cfcec9;
+--ZE:#000;--DE:#e8710a;--FR:#2170c9;--IT:#2e8b3d;--ES:#d4a200}
+@media (prefers-color-scheme:dark){:root{--fond:#161615;--carte:#222220;--texte:#f3f3ef;--doux:#a8a7a1;--trait:#383835;--gris:#4a4a46;
+--ZE:#fff;--DE:#f28a2e;--FR:#5a9de6;--IT:#4fb060;--ES:#f2c230}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 12px}
+h1{font-size:22px;margin:0}
+header label{font-size:13px;color:var(--doux)}
+select{font:inherit;font-size:13px;color:var(--texte);background:var(--carte);border:2px solid var(--trait);border-radius:8px;padding:6px 8px;margin-left:6px}
+h2{font-size:14px;margin:20px 0 8px}
+#zones{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:13px;color:inherit;background:var(--carte);border:2px solid var(--trait);border-radius:8px;padding:6px 10px;cursor:pointer}
+button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:820px){.grille{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tuile{background:var(--carte);border:1px solid var(--trait);border-radius:12px;padding:12px}
+.titre{font-size:13px;color:var(--doux);min-height:40px;line-height:1.4}
+.valeur{font-size:26px;font-weight:600}
+.valeur small{font-size:13px;font-weight:400}
+svg{display:block;width:100%;height:80px;margin:6px 0;overflow:visible}
+polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.pied{font-size:11px;color:var(--doux);min-height:34px}
+#bandeau{font-size:13px;color:var(--doux);margin:8px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Vous êtes ici</h1>
+<label>Période<select id="periode">
+<option value="1">1 an</option>
+<option value="5" selected>5 ans</option>
+<option value="20">20 ans</option>
+</select></label>
+</header>
+<div id="zones" role="group" aria-label="Zone affichée"></div>
+<p id="bandeau"></p>
+<h2>Économie réelle</h2><div class="grille" id="reel"></div>
+<h2>Stabilité financière</h2><div class="grille" id="fin"></div>
+</main>
+<script>
+const ZONES={ZE:"Zone euro",DE:"Allemagne",FR:"France",IT:"Italie",ES:"Espagne"};
+let zone="ZE",ans=5,donnees;
+
+const nombre=(v,d)=>v.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+// Numéro du dernier mois couvert par une période ("2026-11" ou "2026-Q3").
+function mois(p){
+  const [a,r]=p.split("-");
+  return Number(a)*12+(r[0]==="Q"?Number(r[1])*3:Number(r));
+}
+
+// Indice de départ d'une fenêtre glissante, comptée depuis la dernière observation.
+function fenetre(ind){
+  if(!ind.periodes.length)return 0;
+  const min=mois(ind.periodes.at(-1))-12*ans;
+  return Math.max(ind.periodes.findIndex(p=>mois(p)>=min),0);
+}
+
+function courbes(ind){
+  const debut=fenetre(ind),n=ind.periodes.length-debut;
+  const series=Object.keys(ZONES).map(z=>[z,(ind.valeurs[z]||[]).slice(debut)]);
+  const tout=series.flatMap(s=>s[1]).filter(Number.isFinite);
+  if(!tout.length||n<2)return '<svg aria-hidden="true"></svg>';
+  const bas=Math.min(...tout),haut=Math.max(...tout),e=haut-bas||1;
+  series.sort((a,b)=>(a[0]===zone)-(b[0]===zone));
+  const lignes=series.map(([z,v])=>{
+    const segments=[[]];
+    v.forEach((y,i)=>{
+      if(Number.isFinite(y))segments.at(-1).push(`${(i/(n-1)*100).toFixed(2)},${(76-(y-bas)/e*72).toFixed(2)}`);
+      else if(segments.at(-1).length)segments.push([]);
+    });
+    const choisi=z===zone;
+    return segments.map(s=>`<polyline points="${s.join(" ")}" stroke="var(${choisi?"--"+z:"--gris"})" stroke-width="${choisi?2.5:1.2}"/>`).join("");
+  }).join("");
+  return `<svg viewBox="0 0 100 80" preserveAspectRatio="none" role="img" aria-label="${ind.titre} : ${ZONES[zone]} en évidence, ${ans} an${ans>1?"s":""}">${lignes}</svg>`;
+}
+
+function tuile(ind){
+  const v=ind.valeurs[zone]||[];
+  let i=v.length-1;
+  while(i>=0&&!Number.isFinite(v[i]))i--;
+  const valeur=i<0?"–":nombre(v[i],ind.decimales);
+  const periode=i<0?(ind.periodes.length?"non disponible pour cette zone":"données à venir"):ind.periodes[i].replace("Q","T");
+  return `<article class="tuile"><div class="titre">${ind.titre}</div>
+  <div class="valeur">${valeur} <small>${ind.unite}</small></div>${courbes(ind)}
+  <div class="pied">${ind.source} · ${periode}</div></article>`;
+}
+
+function dessiner(){
+  for(const bloc of ["reel","fin"])
+    document.getElementById(bloc).innerHTML=donnees.indicateurs.filter(x=>x.bloc===bloc).map(tuile).join("");
+  for(const b of document.querySelectorAll("#zones button")){
+    const actif=b.dataset.z===zone;
+    b.setAttribute("aria-pressed",actif);
+    b.style.borderColor=actif?`var(--${zone})`:"";
+  }
+}
+
+function demarrer(d){
+  donnees=d;
+  document.getElementById("periode").onchange=e=>{ans=Number(e.target.value);dessiner()};
+  for(const [z,nom] of Object.entries(ZONES)){
+    const b=document.createElement("button");
+    b.dataset.z=z;
+    b.innerHTML=`<i style="background:var(--${z})"></i>${nom}`;
+    b.onclick=()=>{zone=z;dessiner()};
+    document.getElementById("zones").append(b);
+  }
+  dessiner();
+}
+
+if(window.DONNEES)demarrer(window.DONNEES);
+else fetch("data/accueil.json").then(r=>{if(!r.ok)throw r.status;return r.json()}).then(demarrer)
+  .catch(()=>{document.getElementById("bandeau").textContent="Impossible de charger les données."});
+</script>
+</body>
+</html>
