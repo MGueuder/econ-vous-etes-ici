@@ -151,7 +151,7 @@ SERIES = {
             na_item="B1GQ", sinceTimePeriod="2005-Q1"), serie),
     "pib_nominal": ("namq_10_gdp", dict(freq="Q", unit="CP_MEUR", s_adj="SCA",
                     na_item="B1GQ", sinceTimePeriod="2004-Q1"), pib_nominal),
-    "pib_hab": ("namq_10_pc", dict(freq="Q", unit="CLV20_EUR_HAB", s_adj="SCA",
+    "pib_hab": ("namq_10_pc", dict(freq="Q", unit="CLV20_EUR_HAB", s_adj="NSA",
                 na_item="B1GQ", sinceTimePeriod="2004-Q1"), pib_habitant),
     "ipch": ("prc_hicp_minr", dict(freq="M", unit="RCH_A", coicop18="TOTAL",
              sinceTimePeriod="2005-01"), serie),
