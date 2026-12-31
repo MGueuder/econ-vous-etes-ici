@@ -28,6 +28,7 @@ button i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-righ
 .valeur small{font-size:13px;font-weight:400}
 svg{display:block;width:100%;height:80px;margin:6px 0;overflow:visible}
 polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.detail{font-size:12px;color:var(--doux)}
 .pied{font-size:11px;color:var(--doux);min-height:34px}
 #bandeau{font-size:13px;color:var(--doux);margin:8px 0 0}
 </style>
@@ -68,7 +69,13 @@ function fenetre(ind){
 
 function courbes(ind){
   const debut=fenetre(ind),n=ind.periodes.length-debut;
-  const series=Object.keys(ZONES).map(z=>[z,(ind.valeurs[z]||[]).slice(debut)]);
+  const series=Object.keys(ZONES).map(z=>{
+    const v=(ind.valeurs[z]||[]).slice(debut);
+    if(ind.courbe!=="base100")return [z,v];
+    // Base 100 au début de la fenêtre : compare les évolutions malgré les écarts de taille.
+    const base=v.find(Number.isFinite);
+    return [z,v.map(y=>Number.isFinite(y)?y/base*100:y)];
+  });
   const tout=series.flatMap(s=>s[1]).filter(Number.isFinite);
   if(!tout.length||n<2)return '<svg aria-hidden="true"></svg>';
   const bas=Math.min(...tout),haut=Math.max(...tout),e=haut-bas||1;
@@ -91,9 +98,12 @@ function tuile(ind){
   while(i>=0&&!Number.isFinite(v[i]))i--;
   const valeur=i<0?"–":nombre(v[i],ind.decimales);
   const periode=i<0?(ind.periodes.length?"non disponible pour cette zone":"données à venir"):ind.periodes[i].replace("Q","T");
+  const g=i<0?null:ind.glissement?.[zone]?.[i];
+  const detail=Number.isFinite(g)?`<div class="detail">${g>0?"+":""}${nombre(g,1)} % sur un an (trimestre)</div>`:"";
+  const note=ind.courbe==="base100"&&i>=0?"<br>Courbes : base 100 en début de période":"";
   return `<article class="tuile"><div class="titre">${ind.titre}</div>
-  <div class="valeur">${valeur} <small>${ind.unite}</small></div>${courbes(ind)}
-  <div class="pied">${ind.source} · ${periode}</div></article>`;
+  <div class="valeur">${valeur} <small>${ind.unite}</small></div>${detail}${courbes(ind)}
+  <div class="pied">${ind.source} · ${periode}${note}</div></article>`;
 }
 
 function dessiner(){

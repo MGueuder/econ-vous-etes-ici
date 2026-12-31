@@ -2,6 +2,7 @@
   "mis_a_jour": null,
   "indicateurs": [
     {"id":"pib","bloc":"reel","titre":"PIB en volume, sur un trimestre","unite":"%","decimales":1,"source":"Eurostat","periodes":[],"valeurs":{}},
+    {"id":"pib_nominal","bloc":"reel","titre":"PIB nominal, cumul sur 4 trimestres","unite":"Md €","decimales":0,"courbe":"base100","source":"Eurostat","periodes":[],"valeurs":{}},
     {"id":"ipch","bloc":"reel","titre":"Inflation (IPCH), sur un an","unite":"%","decimales":1,"source":"Eurostat","periodes":[],"valeurs":{}},
     {"id":"chomage","bloc":"reel","titre":"Taux de chômage","unite":"%","decimales":1,"source":"Eurostat","periodes":[],"valeurs":{}},
     {"id":"esi","bloc":"reel","titre":"Climat économique (ESI)","unite":"pts","decimales":1,"source":"Commission européenne","periodes":[],"valeurs":{}},
