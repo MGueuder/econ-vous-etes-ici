@@ -58,16 +58,43 @@ def pib_nominal(brut):
     return {"periodes": periodes, "valeurs": valeurs, "glissement": glissement}
 
 
+def serie(brut):
+    """Met en forme une série telle que publiée (toutes les zones sur les mêmes périodes)."""
+    absents = [g for g in ZONES if not any(v is not None for v in brut.get(g, {}).values())]
+    if absents:
+        raise ValueError(f"aucune donnée pour : {', '.join(absents)}")
+    periodes = sorted({t for s in brut.values() for t, v in s.items() if v is not None})
+    return {
+        "periodes": periodes,
+        "valeurs": {zone: [brut[code].get(t) for t in periodes] for code, zone in ZONES.items()},
+    }
+
+
+# identifiant de la tuile : (jeu Eurostat, filtres, mise en forme)
+SERIES = {
+    "pib": ("namq_10_gdp", dict(freq="Q", unit="CLV_PCH_PRE", s_adj="SCA",
+            na_item="B1GQ", sinceTimePeriod="2005-Q1"), serie),
+    "pib_nominal": ("namq_10_gdp", dict(freq="Q", unit="CP_MEUR", s_adj="SCA",
+                    na_item="B1GQ", sinceTimePeriod="2004-Q1"), pib_nominal),
+    "ipch": ("prc_hicp_minr", dict(freq="M", unit="RCH_A", coicop18="TOTAL",
+             sinceTimePeriod="2005-01"), serie),
+    "chomage": ("une_rt_m", dict(freq="M", unit="PC_ACT", s_adj="SA", age="TOTAL",
+                sex="T", sinceTimePeriod="2005-01"), serie),
+}
+
+
 def main():
     donnees = json.loads(FICHIER.read_text(encoding="utf-8"))
-    brut = lire(telecharger(
-        "namq_10_gdp", freq="Q", unit="CP_MEUR", s_adj="SCA",
-        na_item="B1GQ", sinceTimePeriod="2004-Q1",
-    ))
-    indicateur = next(i for i in donnees["indicateurs"] if i["id"] == "pib_nominal")
-    indicateur.update(pib_nominal(brut))
+    tuiles = {i["id"]: i for i in donnees["indicateurs"]}
+    for nom, (jeu, filtres, mettre_en_forme) in SERIES.items():
+        try:
+            tuiles[nom].update(mettre_en_forme(lire(telecharger(jeu, **filtres))))
+        except Exception as erreur:
+            # Rien n'est écrit si une série échoue : le site garde ses dernières données.
+            raise SystemExit(f"Échec de la série « {nom} » ({jeu}) : {erreur}")
+        print(nom, "->", tuiles[nom]["periodes"][-1])
     donnees["mis_a_jour"] = datetime.date.today().isoformat()
-    FICHIER.write_text(json.dumps(donnees, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    FICHIER.write_text(json.dumps(donnees, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

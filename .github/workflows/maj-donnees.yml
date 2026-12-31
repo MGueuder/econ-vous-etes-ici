@@ -4,20 +4,15 @@ on:
   schedule:
     - cron: "0 12 * * 1"
   push:
-    branches: [main]
+    branches: [main, series-eurostat]
     paths: ["index.html", "data/**", "scripts/**", ".github/workflows/maj-donnees.yml"]
 permissions:
   contents: write
-  pages: write
-  id-token: write
 concurrency:
   group: publication
 jobs:
   maj:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.publication.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,6 +26,21 @@ jobs:
           git add data/accueil.json
           git diff --cached --quiet || git commit -m "Met à jour les données"
           git push
+  publication:
+    needs: maj
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publier.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Préparer le site
         run: |
           mkdir -p site/data
@@ -39,5 +49,5 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: publication
+      - id: publier
         uses: actions/deploy-pages@v4
