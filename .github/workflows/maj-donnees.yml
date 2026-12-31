@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "0 12 * * 1"
   push:
-    branches: [main, series-eurostat]
+    branches: [main, series-bce]
     paths: ["index.html", "data/**", "scripts/**", ".github/workflows/maj-donnees.yml"]
 permissions:
   contents: write
