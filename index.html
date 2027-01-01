@@ -35,7 +35,7 @@ footer{font-size:11px;color:var(--doux);text-align:center;margin:24px 0 4px}
 .graphe{display:flex;gap:4px;margin:6px 0}
 .graphe svg{flex:1;min-width:0;margin:0}
 svg.borne{clip-path:inset(0 -6px)}
-.echelle{position:relative;width:24px;height:80px;font-size:10px;color:var(--doux)}
+.echelle{position:relative;white-space:nowrap;height:80px;font-size:10px;color:var(--doux)}
 .echelle span{position:absolute;right:0;transform:translateY(-50%);line-height:1}
 .pied{font-size:11px;color:var(--doux);min-height:34px}
 #bandeau{font-size:13px;color:var(--doux);margin:8px 0 0}
@@ -97,9 +97,18 @@ function courbes(ind){
   // « bornes » fixe l'échelle ; sinon elle suit les données.
   // Certaines périodes ont leur propre échelle.
   const reglage={...ind,...ind.echelle_par_periode?.[ans]};
+  // Sans réglage, échelle à pas rond (1, 2 ou 5) calculée sur toutes les zones de la période.
+  if(!reglage.graduations){
+    const min=Math.min(...tout),max=Math.max(...tout);
+    const p=10**Math.floor(Math.log10((max-min||1)/4));
+    const pas=[1,2,5,10].map(k=>k*p).find(q=>Math.ceil(max/q)-Math.floor(min/q)<=4)||20*p;
+    const g=[];
+    for(let k=Math.floor(min/pas);k<=Math.ceil(max/pas);k++)g.push(Number((k*pas).toFixed(6)));
+    Object.assign(reglage,{bornes:[g[0],g.at(-1)],graduations:g,axes:g,decimales_echelle:pas<1?1:0});
+  }
   const [bas,haut]=reglage.bornes||[Math.min(...tout),Math.max(...tout)],e=haut-bas||1;
   const hauteur=y=>76-(y-bas)/e*72;
-  const axe=(ind.axes||(repere?[ind.repere]:[])).map(val=>{
+  const axe=(reglage.axes||(repere?[ind.repere]:[])).map(val=>{
     const y=hauteur(val).toFixed(2);
     return `<line x1="0" x2="100" y1="${y}" y2="${y}" stroke="var(--doux)" stroke-width="1" stroke-opacity="0.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;
   }).join("");
@@ -118,11 +127,15 @@ function courbes(ind){
     const [px,py]=dernier.split(",");
     return traits+`<line x1="${px}" x2="${px}" y1="${py}" y2="${py}" stroke="var(--${z})" stroke-width="7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
   }).join("");
-  const svg=`<svg${ind.bornes?' class="borne"':""} viewBox="0 0 100 80" preserveAspectRatio="none" role="img" aria-label="${ind.titre} : ${ZONES[zone]} en évidence, ${ans} an${ans>1?"s":""}">${axe}${lignes}</svg>`;
+  const svg=`<svg${reglage.bornes?' class="borne"':""} viewBox="0 0 100 80" preserveAspectRatio="none" role="img" aria-label="${ind.titre} : ${ZONES[zone]} en évidence, ${ans} an${ans>1?"s":""}">${axe}${lignes}</svg>`;
   if(!reglage.graduations)return svg;
   // Graduations en HTML : le SVG étiré déformerait le texte.
-  const textes=reglage.graduations.map(val=>`<span style="top:${(hauteur(val)/80*100).toFixed(1)}%">${val>=1000?val/1000+"\u00a0k":nombre(val,val%1?ind.decimales_echelle:0)}</span>`).join("");
-  return `<div class="graphe"><div class="echelle" aria-hidden="true">${textes}</div>${svg}</div>`;
+  // L'unité suit chaque graduation ; les indices (CISS, base 100) n'en ont pas.
+  const suffixe=ind.courbe==="base100"||ind.unite==="indice"?"":ind.unite==="€"?"\u00a0k€":"\u00a0"+ind.unite.split(" ")[0];
+  const libelles=reglage.graduations.map(val=>(ind.unite==="€"?nombre(val/1000,0):nombre(val,val%1?reglage.decimales_echelle:0))+suffixe);
+  const largeur=Math.max(...libelles.map(t=>t.length));
+  const textes=reglage.graduations.map((val,i)=>`<span style="top:${(hauteur(val)/80*100).toFixed(1)}%">${libelles[i]}</span>`).join("");
+  return `<div class="graphe"><div class="echelle" style="width:${largeur}ch" aria-hidden="true">${textes}</div>${svg}</div>`;
 }
 
 function tuile(ind){
