@@ -121,7 +121,7 @@ function courbes(ind){
   const svg=`<svg${ind.bornes?' class="borne"':""} viewBox="0 0 100 80" preserveAspectRatio="none" role="img" aria-label="${ind.titre} : ${ZONES[zone]} en évidence, ${ans} an${ans>1?"s":""}">${axe}${lignes}</svg>`;
   if(!reglage.graduations)return svg;
   // Graduations en HTML : le SVG étiré déformerait le texte.
-  const textes=reglage.graduations.map(val=>`<span style="top:${(hauteur(val)/80*100).toFixed(1)}%">${nombre(val,val%1?ind.decimales_echelle:0)}</span>`).join("");
+  const textes=reglage.graduations.map(val=>`<span style="top:${(hauteur(val)/80*100).toFixed(1)}%">${val>=1000?val/1000+"\u00a0k":nombre(val,val%1?ind.decimales_echelle:0)}</span>`).join("");
   return `<div class="graphe"><div class="echelle" aria-hidden="true">${textes}</div>${svg}</div>`;
 }
 
