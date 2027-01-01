@@ -81,7 +81,11 @@ function courbes(ind){
   });
   const tout=series.flatMap(s=>s[1]).filter(Number.isFinite);
   if(!tout.length||n<2)return '<svg aria-hidden="true"></svg>';
+  // Avec « zero », l'échelle inclut toujours 0 et un axe discret est tracé.
+  if(ind.zero)tout.push(0);
   const bas=Math.min(...tout),haut=Math.max(...tout),e=haut-bas||1;
+  const y0=(76-(0-bas)/e*72).toFixed(2);
+  const axe=ind.zero?`<line x1="0" x2="100" y1="${y0}" y2="${y0}" stroke="var(--doux)" stroke-width="1" stroke-opacity="0.5" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`:"";
   series.sort((a,b)=>(a[0]===zone)-(b[0]===zone));
   const lignes=series.map(([z,v])=>{
     const segments=[[]];
@@ -92,7 +96,7 @@ function courbes(ind){
     const choisi=z===zone;
     return segments.map(s=>`<polyline points="${s.join(" ")}" stroke="var(${choisi?"--"+z:"--gris"})" stroke-width="${choisi?2.5:1.2}"/>`).join("");
   }).join("");
-  return `<svg viewBox="0 0 100 80" preserveAspectRatio="none" role="img" aria-label="${ind.titre} : ${ZONES[zone]} en évidence, ${ans} an${ans>1?"s":""}">${lignes}</svg>`;
+  return `<svg viewBox="0 0 100 80" preserveAspectRatio="none" role="img" aria-label="${ind.titre} : ${ZONES[zone]} en évidence, ${ans} an${ans>1?"s":""}">${axe}${lignes}</svg>`;
 }
 
 function tuile(ind){
