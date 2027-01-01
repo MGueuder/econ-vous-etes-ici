@@ -31,6 +31,7 @@ polyline{fill:none;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .detail{font-size:12px;color:var(--doux)}
 .wip{font-size:14px;font-weight:400;color:var(--doux);white-space:nowrap}
 footer{font-size:11px;color:var(--doux);text-align:center;margin:24px 0 4px}
+.lecture{font-size:11px;color:var(--doux);border-top:1px solid var(--trait);padding-top:6px;margin-top:4px}
 .pied{font-size:11px;color:var(--doux);min-height:34px}
 #bandeau{font-size:13px;color:var(--doux);margin:8px 0 0}
 </style>
@@ -123,7 +124,7 @@ function tuile(ind){
     ?`<div class="detail">Moyenne sur ${ans} an${ans>1?"s":""}\u00a0: ${nombre(vus.reduce((s,x)=>s+x,0)/vus.length,ind.decimales)}\u00a0${ind.unite}</div>`:"";
   return `<article class="tuile"><div class="titre">${ind.titre}</div>
   <div class="valeur">${valeur} <small>${ind.unite}</small></div>${detail}${moyenne}${courbes(ind)}
-  <div class="pied">${ind.source} · ${periode}${note}</div></article>`;
+  <div class="pied">${ind.source} · ${periode}${note}</div>${ind.note?`<div class="lecture">${ind.note}</div>`:""}</article>`;
 }
 
 function dessiner(){
